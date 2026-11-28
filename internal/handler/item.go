@@ -149,5 +149,5 @@ func (h *Handler) deleteItem(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, statusResponse{"ok"})
+	c.JSON(http.StatusNoContent, statusResponse{"ok"})
 }
