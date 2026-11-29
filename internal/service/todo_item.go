@@ -37,6 +37,16 @@ func (s *TodoItemService) Create(userId, listId int, item todo.TodoItem) (int, e
 }
 
 func (s *TodoItemService) GetAll(userId, listId int) ([]todo.TodoItem, error) {
+	_, err := s.listRepo.GetById(userId, listId)
+	if err != nil {
+		if errors.Is(err, repository.ErrNotFound) {
+			// list does not exist or does not belong to user
+			return nil, ErrListNotFound
+		}
+
+		return nil, err
+	}
+
 	return s.repo.GetAll(userId, listId)
 }
 
