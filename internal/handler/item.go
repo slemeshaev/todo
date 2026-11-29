@@ -58,8 +58,17 @@ func (h *Handler) getAllItems(c *gin.Context) {
 
 	items, err := h.services.TodoItem.GetAll(userId, listId)
 	if err != nil {
-		newErrorResponse(c, http.StatusInternalServerError, err.Error())
+		if errors.Is(err, service.ErrListNotFound) {
+			newErrorResponse(c, http.StatusNotFound, err.Error())
+			return
+		}
+
+		newInternalErrorResponse(c, err)
 		return
+	}
+
+	if items == nil {
+		items = []todo.TodoItem{}
 	}
 
 	c.JSON(http.StatusOK, items)
