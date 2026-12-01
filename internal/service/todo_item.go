@@ -1,8 +1,16 @@
 package service
 
 import (
+	"errors"
+	"fmt"
+
 	todo "github.com/slemeshaev/todo/internal/models"
 	"github.com/slemeshaev/todo/internal/repository"
+)
+
+var (
+	// ErrItemNotFound is returned when the item does not exist or does not belong to the user.
+	ErrItemNotFound = errors.New("item is not found")
 )
 
 type TodoItemService struct {
@@ -17,7 +25,11 @@ func NewTodoItemService(repo repository.TodoItem, listRepo repository.TodoList) 
 func (s *TodoItemService) Create(userId, listId int, item todo.TodoItem) (int, error) {
 	_, err := s.listRepo.GetById(userId, listId)
 	if err != nil {
-		// list does not exists or does not belongs to user
+		if errors.Is(err, repository.ErrNotFound) {
+			// list does not exist or does not belong to user
+			return 0, ErrListNotFound
+		}
+
 		return 0, err
 	}
 
@@ -25,17 +37,52 @@ func (s *TodoItemService) Create(userId, listId int, item todo.TodoItem) (int, e
 }
 
 func (s *TodoItemService) GetAll(userId, listId int) ([]todo.TodoItem, error) {
+	_, err := s.listRepo.GetById(userId, listId)
+	if err != nil {
+		if errors.Is(err, repository.ErrNotFound) {
+			// list does not exist or does not belong to user
+			return nil, ErrListNotFound
+		}
+
+		return nil, err
+	}
+
 	return s.repo.GetAll(userId, listId)
 }
 
 func (s *TodoItemService) GetById(userId, itemId int) (todo.TodoItem, error) {
-	return s.repo.GetById(userId, itemId)
+	item, err := s.repo.GetById(userId, itemId)
+	if errors.Is(err, repository.ErrNotFound) {
+		// item does not exist or does not belong to user
+		return todo.TodoItem{}, ErrItemNotFound
+	}
+
+	return item, err
 }
 
 func (s *TodoItemService) Delete(userId, itemId int) error {
-	return s.repo.Delete(userId, itemId)
+	err := s.repo.Delete(userId, itemId)
+	if errors.Is(err, repository.ErrNotFound) {
+		// item does not exist or does not belong to user
+		return ErrItemNotFound
+	}
+
+	return err
 }
 
 func (s *TodoItemService) Update(userId, itemId int, input todo.UpdateItemInput) error {
-	return s.repo.Update(userId, itemId, input)
+	if input.Title == nil && input.Description == nil && input.Done == nil {
+		return ErrNothingToUpdate
+	}
+
+	if err := s.repo.Update(userId, itemId, input); err != nil {
+		if errors.Is(err, repository.ErrNotFound) {
+			// item does not exist or does not belong to user
+			return ErrItemNotFound
+		}
+
+		return fmt.Errorf("update item: %w", err)
+	}
+
+	return nil
 }
