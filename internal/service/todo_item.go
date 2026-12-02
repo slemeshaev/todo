@@ -10,7 +10,7 @@ import (
 
 var (
 	// ErrItemNotFound is returned when the item does not exist or does not belong to the user.
-	ErrItemNotFound = errors.New("item is not found")
+	ErrItemNotFound = errors.New("item not found")
 )
 
 type TodoItemService struct {
