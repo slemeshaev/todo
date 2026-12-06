@@ -18,7 +18,7 @@ func (h *Handler) createList(c *gin.Context) {
 
 	var input todo.TodoList
 	if err := c.BindJSON(&input); err != nil {
-		newErrorResponse(c, http.StatusBadRequest, err.Error())
+		newErrorResponse(c, http.StatusBadRequest, "invalid request body")
 		return
 	}
 
@@ -98,7 +98,7 @@ func (h *Handler) updateList(c *gin.Context) {
 
 	var input todo.UpdateListInput
 	if err := c.BindJSON(&input); err != nil {
-		newErrorResponse(c, http.StatusBadRequest, err.Error())
+		newErrorResponse(c, http.StatusBadRequest, "invalid request body")
 		return
 	}
 
