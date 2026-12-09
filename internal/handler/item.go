@@ -24,7 +24,7 @@ func (h *Handler) createItem(c *gin.Context) {
 
 	var input todo.TodoItem
 	if err := c.BindJSON(&input); err != nil {
-		newErrorResponse(c, http.StatusBadRequest, "invalid request body")
+		newBindingErrorResponse(c, err)
 		return
 	}
 
@@ -114,7 +114,7 @@ func (h *Handler) updateItem(c *gin.Context) {
 
 	var input todo.UpdateItemInput
 	if err := c.BindJSON(&input); err != nil {
-		newErrorResponse(c, http.StatusBadRequest, "invalid request body")
+		newBindingErrorResponse(c, err)
 		return
 	}
 
