@@ -29,8 +29,11 @@ func newBindingErrorResponse(c *gin.Context, err error) {
 		field := strings.ToLower(val[0].Field())
 		message := "invalid request body"
 
-		if val[0].Tag() == "required" {
+		switch val[0].Tag() {
+		case "required":
 			message = field + " is required"
+		case "max":
+			message = field + " must be at most " + val[0].Param() + " characters"
 		}
 
 		slog.Warn("request failed", "status", http.StatusBadRequest, "field", field, "tag", val[0].Tag())
