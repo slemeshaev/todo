@@ -2,8 +2,8 @@ package todo
 
 type TodoList struct {
 	Id          int    `json:"id" db:"id"`
-	Title       string `json:"title" db:"title" binding:"required"`
-	Description string `json:"description" db:"description"`
+	Title       string `json:"title" db:"title" binding:"required,max=255"`
+	Description string `json:"description" db:"description,max=255"`
 }
 
 type UsersList struct {
@@ -14,8 +14,8 @@ type UsersList struct {
 
 type TodoItem struct {
 	Id          int    `json:"id" db:"id"`
-	Title       string `json:"title" db:"title" binding:"required"`
-	Description string `json:"description" db:"description"`
+	Title       string `json:"title" db:"title" binding:"required,max=255"`
+	Description string `json:"description" db:"description,max=255"`
 	Done        bool   `json:"done" db:"done"`
 }
 
