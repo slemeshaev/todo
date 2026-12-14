@@ -20,7 +20,7 @@ func NewHandler(services *service.Service) *Handler {
 
 func (h *Handler) InitRouters() *gin.Engine {
 	router := gin.New()
-	router.Use(gin.Recovery())
+	router.Use(recovery())
 
 	router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
