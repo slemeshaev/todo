@@ -19,7 +19,15 @@ type errorResponse struct {
 }
 
 func newErrorResponse(c *gin.Context, statusCode int, message string) {
-	slog.Error("request failed", "status", statusCode, "error", message)
+	switch {
+	case statusCode >= 400 && statusCode < 500:
+		slog.Warn("request failed", "status", statusCode, "err", message)
+	case statusCode >= 500 && statusCode < 600:
+		slog.Error("request failed", "status", statusCode, "err", message)
+	default:
+		slog.Info("request failed", "status", statusCode, "err", message)
+	}
+
 	c.AbortWithStatusJSON(statusCode, errorResponse{message})
 }
 
