@@ -16,6 +16,7 @@ import (
 const (
 	authorizationHeader = "Authorization"
 	userCtx             = "userId"
+	requestIDCtx        = "requestId"
 )
 
 func (h *Handler) userIdentity(c *gin.Context) {
@@ -84,4 +85,16 @@ func generateID() (string, error) {
 	}
 
 	return base64.RawURLEncoding.EncodeToString(bytes), nil
+}
+
+func requestID(c *gin.Context) {
+	id, err := generateID()
+	if err != nil {
+		newInternalErrorResponse(c, err)
+		return
+	}
+
+	c.Set(requestIDCtx, id)
+	c.Writer.Header().Set("X-Request-ID", id)
+	c.Next()
 }
