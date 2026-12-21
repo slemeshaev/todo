@@ -1,9 +1,14 @@
 package handler
 
 import (
+	"crypto/rand"
+	"encoding/base64"
 	"errors"
+	"fmt"
+	"log/slog"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/gin-gonic/gin"
 )
@@ -11,6 +16,7 @@ import (
 const (
 	authorizationHeader = "Authorization"
 	userCtx             = "userId"
+	requestIDCtx        = "requestId"
 )
 
 func (h *Handler) userIdentity(c *gin.Context) {
@@ -49,4 +55,46 @@ func getUserId(c *gin.Context) (int, error) {
 	}
 
 	return idInt, nil
+}
+
+func recovery() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		defer func() {
+			if r := recover(); r != nil {
+				newInternalErrorResponse(c, fmt.Errorf("panic: %v", r))
+			}
+		}()
+
+		c.Next()
+	}
+}
+
+func requestLogger() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		start := time.Now()
+		c.Next()
+		slog.Info("request completed", "method", c.Request.Method, "request_id", c.GetString(requestIDCtx), "path", c.Request.URL.Path, "status", c.Writer.Status(), "duration", time.Since(start))
+	}
+}
+
+func generateID() (string, error) {
+	bytes := make([]byte, 16)
+	_, err := rand.Read(bytes)
+	if err != nil {
+		return "", err
+	}
+
+	return base64.RawURLEncoding.EncodeToString(bytes), nil
+}
+
+func requestID(c *gin.Context) {
+	id, err := generateID()
+	if err != nil {
+		newInternalErrorResponse(c, err)
+		return
+	}
+
+	c.Set(requestIDCtx, id)
+	c.Writer.Header().Set("X-Request-ID", id)
+	c.Next()
 }

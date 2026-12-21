@@ -2,6 +2,7 @@ package todo
 
 import (
 	"context"
+	"log/slog"
 	"net/http"
 	"time"
 )
@@ -18,6 +19,7 @@ func NewServer(port string, handler http.Handler) *Server {
 			MaxHeaderBytes: 1 << 20, // 1Mb
 			ReadTimeout:    10 * time.Second,
 			WriteTimeout:   10 * time.Second,
+			ErrorLog:       slog.NewLogLogger(slog.Default().Handler(), slog.LevelError),
 		},
 	}
 }

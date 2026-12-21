@@ -19,7 +19,15 @@ type errorResponse struct {
 }
 
 func newErrorResponse(c *gin.Context, statusCode int, message string) {
-	slog.Error("request failed", "status", statusCode, "error", message)
+	switch {
+	case statusCode >= 400 && statusCode < 500:
+		slog.Warn("request failed", "status", statusCode, "request_id", c.GetString(requestIDCtx), "err", message)
+	case statusCode >= 500 && statusCode < 600:
+		slog.Error("request failed", "status", statusCode, "request_id", c.GetString(requestIDCtx), "err", message)
+	default:
+		slog.Info("request failed", "status", statusCode, "request_id", c.GetString(requestIDCtx), "err", message)
+	}
+
 	c.AbortWithStatusJSON(statusCode, errorResponse{message})
 }
 
@@ -36,16 +44,16 @@ func newBindingErrorResponse(c *gin.Context, err error) {
 			message = field + " must be at most " + val[0].Param() + " characters"
 		}
 
-		slog.Warn("request failed", "status", http.StatusBadRequest, "field", field, "tag", val[0].Tag())
+		slog.Warn("request failed", "status", http.StatusBadRequest, "request_id", c.GetString(requestIDCtx), "field", field, "tag", val[0].Tag())
 		c.AbortWithStatusJSON(http.StatusBadRequest, errorResponse{message})
 		return
 	}
 
-	slog.Warn("request failed", "status", http.StatusBadRequest, "err", err)
+	slog.Warn("request failed", "status", http.StatusBadRequest, "request_id", c.GetString(requestIDCtx), "err", err)
 	c.AbortWithStatusJSON(http.StatusBadRequest, errorResponse{"invalid request body"})
 }
 
 func newInternalErrorResponse(c *gin.Context, err error) {
-	slog.Error("request failed", "status", http.StatusInternalServerError, "err", err)
+	slog.Error("request failed", "status", http.StatusInternalServerError, "request_id", c.GetString(requestIDCtx), "err", err)
 	c.AbortWithStatusJSON(http.StatusInternalServerError, errorResponse{"internal server error"})
 }
