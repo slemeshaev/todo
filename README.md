@@ -20,6 +20,7 @@ REST API for task management in Go: users sign up, sign in with JWT and manage t
 - Fail-fast startup: the server refuses to start without required secrets or with a weak JWT key
 - Graceful shutdown on SIGINT / SIGTERM
 - Add an `X-Request-ID` header to each response and include the ID in structured logs to correlate request and error records
+- Recovery middleware that turns handler panics into a JSON 500 response, plus structured request logs with method, path, status and duration
 
 ## Requirements
 
