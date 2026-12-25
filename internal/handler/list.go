@@ -43,7 +43,7 @@ func (h *Handler) getAllLists(c *gin.Context) {
 		return
 	}
 
-	lists, err := h.services.TodoList.GetAll(userId)
+	lists, err := h.services.TodoList.GetAll(c.Request.Context(), userId)
 	if err != nil {
 		newInternalErrorResponse(c, err)
 		return
