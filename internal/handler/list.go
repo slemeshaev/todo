@@ -37,6 +37,7 @@ type getAllListsResponse struct {
 	Data []todo.TodoList `json:"data"`
 }
 
+// getAllLists returns the lists of the user, cancelling the query when the client disconnects.
 func (h *Handler) getAllLists(c *gin.Context) {
 	userId, err := getUserId(c)
 	if err != nil {
