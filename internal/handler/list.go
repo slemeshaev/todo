@@ -133,7 +133,7 @@ func (h *Handler) deleteList(c *gin.Context) {
 		return
 	}
 
-	if err := h.services.TodoList.Delete(userId, id); err != nil {
+	if err := h.services.TodoList.Delete(c.Request.Context(), userId, id); err != nil {
 		if errors.Is(err, service.ErrListNotFound) {
 			newErrorResponse(c, http.StatusNotFound, err.Error())
 			return

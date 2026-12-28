@@ -45,8 +45,8 @@ func (s *TodoListService) GetById(userId, listId int) (todo.TodoList, error) {
 	return list, nil
 }
 
-func (s *TodoListService) Delete(userId, listId int) error {
-	if err := s.repo.Delete(userId, listId); err != nil {
+func (s *TodoListService) Delete(ctx context.Context, userId, listId int) error {
+	if err := s.repo.Delete(ctx, userId, listId); err != nil {
 		if errors.Is(err, repository.ErrNotFound) {
 			return ErrListNotFound
 		}
