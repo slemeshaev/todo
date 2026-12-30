@@ -103,7 +103,7 @@ func (h *Handler) updateList(c *gin.Context) {
 		return
 	}
 
-	if err := h.services.TodoList.Update(userId, id, input); err != nil {
+	if err := h.services.TodoList.Update(c.Request.Context(), userId, id, input); err != nil {
 		if errors.Is(err, service.ErrListNotFound) {
 			newErrorResponse(c, http.StatusNotFound, err.Error())
 			return

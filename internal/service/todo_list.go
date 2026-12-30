@@ -56,12 +56,12 @@ func (s *TodoListService) Delete(ctx context.Context, userId, listId int) error 
 	return nil
 }
 
-func (s *TodoListService) Update(userId, listId int, input todo.UpdateListInput) error {
+func (s *TodoListService) Update(ctx context.Context, userId, listId int, input todo.UpdateListInput) error {
 	if input.Title == nil && input.Description == nil {
 		return ErrNothingToUpdate
 	}
 
-	if err := s.repo.Update(userId, listId, input); err != nil {
+	if err := s.repo.Update(ctx, userId, listId, input); err != nil {
 		if errors.Is(err, repository.ErrNotFound) {
 			return ErrListNotFound
 		}
