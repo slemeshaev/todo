@@ -26,7 +26,7 @@ type TodoList interface {
 	GetAll(ctx context.Context, userId int) ([]todo.TodoList, error)
 	GetById(userId, listId int) (todo.TodoList, error)
 	Delete(ctx context.Context, userId, listId int) error
-	Update(userId, listId int, input todo.UpdateListInput) error
+	Update(ctx context.Context, userId, listId int, input todo.UpdateListInput) error
 }
 
 type TodoItem interface {

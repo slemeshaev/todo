@@ -86,7 +86,7 @@ func (r *TodoListPostgres) Delete(ctx context.Context, userId, listId int) error
 	return nil
 }
 
-func (r *TodoListPostgres) Update(userId, listId int, input todo.UpdateListInput) error {
+func (r *TodoListPostgres) Update(ctx context.Context, userId, listId int, input todo.UpdateListInput) error {
 	setValues := make([]string, 0)
 	args := make([]any, 0)
 	argId := 1
@@ -112,7 +112,7 @@ func (r *TodoListPostgres) Update(userId, listId int, input todo.UpdateListInput
 		todoListsTable, setQuery, usersListsTable, argId, argId+1)
 	args = append(args, listId, userId)
 
-	res, err := r.db.Exec(query, args...)
+	res, err := r.db.ExecContext(ctx, query, args...)
 	if err != nil {
 		return err
 	}
