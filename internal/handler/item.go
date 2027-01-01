@@ -28,7 +28,7 @@ func (h *Handler) createItem(c *gin.Context) {
 		return
 	}
 
-	id, err := h.services.TodoItem.Create(userId, listId, input)
+	id, err := h.services.TodoItem.Create(c.Request.Context(), userId, listId, input)
 	if err != nil {
 		if errors.Is(err, service.ErrListNotFound) {
 			newErrorResponse(c, http.StatusNotFound, err.Error())
@@ -56,7 +56,7 @@ func (h *Handler) getAllItems(c *gin.Context) {
 		return
 	}
 
-	items, err := h.services.TodoItem.GetAll(userId, listId)
+	items, err := h.services.TodoItem.GetAll(c.Request.Context(), userId, listId)
 	if err != nil {
 		if errors.Is(err, service.ErrListNotFound) {
 			newErrorResponse(c, http.StatusNotFound, err.Error())

@@ -33,8 +33,8 @@ func (s *TodoListService) GetAll(ctx context.Context, userId int) ([]todo.TodoLi
 	return s.repo.GetAll(ctx, userId)
 }
 
-func (s *TodoListService) GetById(userId, listId int) (todo.TodoList, error) {
-	list, err := s.repo.GetById(userId, listId)
+func (s *TodoListService) GetById(ctx context.Context, userId, listId int) (todo.TodoList, error) {
+	list, err := s.repo.GetById(ctx, userId, listId)
 	if err != nil {
 		if errors.Is(err, repository.ErrNotFound) {
 			return todo.TodoList{}, ErrListNotFound

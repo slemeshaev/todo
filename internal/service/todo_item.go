@@ -1,6 +1,7 @@
 package service
 
 import (
+	"context"
 	"errors"
 	"fmt"
 
@@ -22,8 +23,8 @@ func NewTodoItemService(repo repository.TodoItem, listRepo repository.TodoList) 
 	return &TodoItemService{repo: repo, listRepo: listRepo}
 }
 
-func (s *TodoItemService) Create(userId, listId int, item todo.TodoItem) (int, error) {
-	_, err := s.listRepo.GetById(userId, listId)
+func (s *TodoItemService) Create(ctx context.Context, userId, listId int, item todo.TodoItem) (int, error) {
+	_, err := s.listRepo.GetById(ctx, userId, listId)
 	if err != nil {
 		if errors.Is(err, repository.ErrNotFound) {
 			// list does not exist or does not belong to user
@@ -36,8 +37,8 @@ func (s *TodoItemService) Create(userId, listId int, item todo.TodoItem) (int, e
 	return s.repo.Create(listId, item)
 }
 
-func (s *TodoItemService) GetAll(userId, listId int) ([]todo.TodoItem, error) {
-	_, err := s.listRepo.GetById(userId, listId)
+func (s *TodoItemService) GetAll(ctx context.Context, userId, listId int) ([]todo.TodoItem, error) {
+	_, err := s.listRepo.GetById(ctx, userId, listId)
 	if err != nil {
 		if errors.Is(err, repository.ErrNotFound) {
 			// list does not exist or does not belong to user

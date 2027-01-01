@@ -71,7 +71,7 @@ func (h *Handler) getListById(c *gin.Context) {
 		return
 	}
 
-	list, err := h.services.TodoList.GetById(userId, id)
+	list, err := h.services.TodoList.GetById(c.Request.Context(), userId, id)
 	if err != nil {
 		if errors.Is(err, service.ErrListNotFound) {
 			newErrorResponse(c, http.StatusNotFound, err.Error())

@@ -52,11 +52,11 @@ func (r *TodoListPostgres) GetAll(ctx context.Context, userId int) ([]todo.TodoL
 	return lists, err
 }
 
-func (r *TodoListPostgres) GetById(userId, listId int) (todo.TodoList, error) {
+func (r *TodoListPostgres) GetById(ctx context.Context, userId, listId int) (todo.TodoList, error) {
 	var list todo.TodoList
 
 	query := fmt.Sprintf("SELECT tl.id, tl.title, tl.description FROM %s tl INNER JOIN %s ul on tl.id = ul.list_id WHERE ul.user_id = $1 AND ul.list_id = $2", todoListsTable, usersListsTable)
-	err := r.db.Get(&list, query, userId, listId)
+	err := r.db.GetContext(ctx, &list, query, userId, listId)
 
 	if errors.Is(err, sql.ErrNoRows) {
 		return todo.TodoList{}, ErrNotFound
